@@ -1,0 +1,14 @@
+{
+	"catdog": {
+		"title": "CatDog Universal Format",
+		"author": "Matheus Domingues Moreira Dionísio",
+		"description": "Hybrid (.catdog) format combining cubes, meshes, bone rigging, and animations for blocks, items, and entities.",
+		"icon": "pets",
+		"version": "1.0.0",
+		"variant": "both",
+		"min_version": "4.10.0",
+		"tags": [
+			"Minecraft"
+		]
+	}
+}

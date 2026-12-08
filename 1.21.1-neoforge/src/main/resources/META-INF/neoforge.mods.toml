@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="cat_dog"
+version="1.0.0"
+displayName="CatDog API"
+description='''Universal 3D Model & Animation API for .catdog models (OBJ + GeckoLib + JSON + Entity).'''
+
+[[dependencies.cat_dog]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.cat_dog]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.22)"
+    ordering="NONE"
+    side="BOTH"

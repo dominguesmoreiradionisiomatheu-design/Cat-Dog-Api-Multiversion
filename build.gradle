@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+}
+
+allprojects {
+    group = 'com.seuusuario.catdog'
+    version = '1.0.0'
+
+    repositories {
+        mavenCentral()
+        maven { name = 'Forge'; url = 'https://minecraftforge.net' }
+        maven { name = 'NeoForged'; url = 'https://neoforged.net' }
+        maven { name = 'Fabric'; url = 'https://fabricmc.net' }
+    }
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    // Define Java 17 para 1.20.1 e Java 21 para 1.21.1 automaticamente
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(project.name.startsWith('1.21') ? 21 : 17)
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+}

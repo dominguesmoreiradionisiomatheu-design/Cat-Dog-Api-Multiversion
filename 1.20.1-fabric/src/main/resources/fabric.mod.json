@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "cat_dog",
+  "version": "1.0.0",
+  "name": "CatDog API",
+  "description": "Universal 3D Model & Animation API for .catdog models.",
+  "authors": ["CatDog"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.catdog.api.fabric.CatDogFabric"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.20.1",
+    "java": ">=17"
+  }
+}

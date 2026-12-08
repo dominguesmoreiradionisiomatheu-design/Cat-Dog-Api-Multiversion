@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CatDog Engine — Documentação & Validador Oficial</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #161b22;
+    --surface-hover: #1f2630;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #f97316;
+    --accent-soft: rgba(249, 115, 22, 0.15);
+    --green: #3fb950;
+    --green-soft: rgba(63, 185, 80, 0.15);
+    --yellow: #d29922;
+    --yellow-soft: rgba(210, 153, 34, 0.15);
+    --red: #f85149;
+    --red-soft: rgba(248, 81, 73, 0.15);
+    --blue: #58a6ff;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Sidebar */
+  aside {
+    width: 270px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: bold;
+    color: #fff;
+  }
+  .brand h1 { font-size: 18px; font-weight: 700; }
+  .brand span { font-size: 12px; color: var(--text-muted); display: block; }
+
+  nav a, nav button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    margin-bottom: 4px;
+    transition: all 0.15s;
+  }
+  nav a:hover, nav button:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  nav button.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-group-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 16px 12px 8px;
+    font-weight: 700;
+  }
+
+  /* Main Content */
+  main {
+    margin-left: 270px;
+    flex: 1;
+    padding: 40px 48px;
+    max-width: 1100px;
+  }
+  .tab-section { display: none; }
+  .tab-section.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  h2 { font-size: 28px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  h3 { font-size: 20px; margin: 28px 0 12px; color: var(--text); }
+  p { margin-bottom: 16px; color: #c9d1d9; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-right: 6px;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .card h4 { font-size: 15px; margin-bottom: 6px; color: var(--accent); }
+  .card p { font-size: 13px; margin: 0; color: var(--text-muted); }
+
+  /* Code Blocks */
+  .code-wrapper {
+    position: relative;
+    margin: 16px 0 24px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .copy-btn {
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #e6edf3;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  th { background: var(--surface); color: var(--text); font-weight: 600; }
+  code {
+    background: rgba(110, 118, 129, 0.2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    color: #ff9e64;
+  }
+
+  /* Validator Styles */
+  .validator-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.15s;
+  }
+  .btn:hover { background: var(--surface-hover); border-color: var(--text-muted); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.9; background: var(--accent); }
+
+  textarea#catdog-input {
+    width: 100%;
+    height: 240px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    padding: 16px;
+    resize: vertical;
+    margin-bottom: 16px;
+  }
+  textarea#catdog-input:focus { outline: none; border-color: var(--accent); }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    border-left: 4px solid;
+  }
+  .alert-error { background: var(--red-soft); border-color: var(--red); color: #ffa198; }
+  .alert-warn { background: var(--yellow-soft); border-color: var(--yellow); color: #e3b341; }
+  .alert-ok { background: var(--green-soft); border-color: var(--green); color: #7ee787; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-num { font-size: 26px; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .inspector-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  @media (max-width: 850px) {
+    aside { width: 220px; }
+    main { margin-left: 220px; padding: 24px; }
+    .inspector-grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .panel h4 {
+    font-size: 15px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .tree-item {
+    padding: 6px 10px;
+    border-left: 2px solid var(--border);
+    margin-left: 8px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .tree-bone { border-left-color: var(--accent); }
+  .tree-cube { border-left-color: var(--blue); color: #a5d6ff; }
+  .tree-mesh { border-left-color: var(--green); color: #7ee787; }
+  .anim-card {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .anim-header { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
+  .tag {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--surface-hover);
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <div class="brand-icon">🐾</div>
+    <div>
+      <h1>CatDog Engine</h1>
+      <span>v1.0.0 • Universal 3D API</span>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-group-title">Documentação</div>
+    <button class="active" onclick="switchTab('visao-geral', this)">📘 Visão Geral & Setup</button>
+    <button onclick="switchTab('formato', this)">📐 Formato .catdog</button>
+    <button onclick="switchTab('implementacao', this)">☕ Guia Java (Entidade/Bloco/Item)</button>
+    <button onclick="switchTab('animacoes', this)">🎬 Controle de Animações</button>
+    <div class="nav-group-title">Ferramentas</div>
+    <button onclick="switchTab('validador', this)">🧪 Validador & Inspetor</button>
+  </nav>
+</aside>
+
+<main>
+  <!-- ABA 1: VISÃO GERAL -->
+  <section id="visao-geral" class="tab-section active">
+    <h2>Visão Geral da CatDog Engine</h2>
+    <p>
+      O <strong>CatDog</strong> é um ecossistema completo de modelagem e renderização 3D para Minecraft Java Edition. Ele une em um único arquivo (<code>.catdog</code>) a hierarquia de ossos e keyframes do <strong>GeckoLib</strong>, malhas livres com vértices e faces estilo <strong>OBJ</strong>, configurações de exibição de <strong>Blocos/Itens JSON</strong> e pivôs nativos de <strong>Java Entity</strong>.
+    </p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>🦴 Ossos & Keyframes</h4>
+        <p>Hierarquia ilimitada pai/filho com interpolação suave de rotação, posição e escala.</p>
+      </div>
+      <div class="card">
+        <h4>🔷 Cubos + Malhas OBJ</h4>
+        <p>Combine cubos tradicionais (Box UV ou Face UV) com malhas poligonais complexas no mesmo osso.</p>
+      </div>
+      <div class="card">
+        <h4>🌍 100% Universal</h4>
+        <p>Use o mesmo modelo e controlador para Entidades, Blocos Animados (BlockEntities) e Itens 3D.</p>
+      </div>
+      <div class="card">
+        <h4>⚡ Multi-Loader</h4>
+        <p>Suporte nativo para Forge 1.20.1, NeoForge 1.21.1 e Fabric (1.20.1 e 1.21.1).</p>
+      </div>
+    </div>
+
+    <h3>1. Instalando o Plugin no Blockbench</h3>
+    <p>Para criar e exportar modelos <code>.catdog</code> diretamente no Blockbench:</p>
+    <table>
+      <tr><th>Passo</th><th>Ação</th></tr>
+      <tr><td><strong>1</strong></td><td>Certifique-se de que o arquivo do plugin se chama exatamente <code>catdog.js</code>.</td></tr>
+      <tr><td><strong>2</strong></td><td>No Blockbench, acesse <strong>File &gt; Plugins</strong> (<code>Ctrl + Shift + P</code>).</td></tr>
+      <tr><td><strong>3</strong></td><td>Clique no ícone <strong>Load Plugin from File</strong> (pasta com seta) e selecione <code>catdog.js</code>.</td></tr>
+      <tr><td><strong>4</strong></td><td>Na tela inicial do Blockbench, escolha <strong>CatDog Universal</strong> para começar a modelar.</td></tr>
+    </table>
+
+    <h3>2. Instalando a API no seu Mod (Gradle)</h3>
+    <p>Adicione o arquivo compilado <code>cat_dog-1.0.0.jar</code> na pasta <code>libs/</code> do seu projeto e declare no seu <code>build.gradle</code>:</p>
+    <div class="code-wrapper">
+      <div class="code-header"><span>build.gradle</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+      <pre>repositories {
+    flatDir { dirs 'libs' }
+}
+
+dependencies {
+    // Para Forge / NeoForge:
+    implementation fg.deobf("com.catdog:cat_dog:1.0.0") // Forge 1.20.1
+    // implementation "com.catdog:cat_dog:1.0.0"         // NeoForge 1.21.1
+
+    // Para Fabric:
+    // modImplementation "com.catdog:cat_dog:1.0.0"
+}</pre>
+    </div>
+  </section>
+
+  <!-- ABA 2: FORMATO .CATDOG -->
+  <section id="formato" class="tab-section">
+    <h2>Especificação do Formato <code>.catdog</code></h2>
+    <p>
+      Todo arquivo <code>.catdog</code> é estruturado em JSON UTF-8 contendo metadados de textura/display, texturas embutidas (para edição no Blockbench), geometria raiz, árvore de ossos e dicionário de animações.
+    </p>
+
+    <table>
+      <tr><th>Campo Raiz</th><th>Tipo</th><th>Descrição</th></tr>
+      <tr><td><code>format_version</code></td><td><code>String</code></td><td>Versão do schema do arquivo (atual: <code>"1.0.0"</code>).</td></tr>
+      <tr><td><code>meta</code></td><td><code>Object</code></td><td>Contém <code>texture_width</code>, <code>texture_height</code> e transformações <code>display</code> (mão, GUI, chão).</td></tr>
+      <tr><td><code>bones</code></td><td><code>Array&lt;Bone&gt;</code></td><td>Lista de ossos principais. Cada osso contém <code>pivot</code>, <code>rotation</code>, <code>cubes</code>, <code>meshes</code> e <code>children</code>.</td></tr>
+      <tr><td><code>root_cubes</code></td><td><code>Array&lt;Cube&gt;</code></td><td>Cubos estáticos fora de qualquer osso.</td></tr>
+      <tr><td><code>root_meshes</code></td><td><code>Array&lt;Mesh&gt;</code></td><td>Malhas estilo OBJ fora de qualquer osso.</td></tr>
+      <tr><td><code>animations</code></td><td><code>Map&lt;String, Anim&gt;</code></td><td>Mapa de animações indexadas pelo nome, contendo <code>loop</code>, <code>length</code> e keyframes por osso.</td></tr>
+    </table>
+
+    <h3>Exemplo Mínimo de Arquivo <code>.catdog</code></h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span>exemplo.catdog</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+      <pre>{
+  "format_version": "1.0.0",
+  "engine": "CatDog",
+  "meta": { "texture_width": 64, "texture_height": 64, "display": {} },
+  "bones": [
+    {
+      "name": "cabeca",
+      "pivot": [0, 12, 0],
+      "rotation": [0, 0, 0],
+      "cubes": [
+        { "name": "cranio", "from": [-4, 12, -4], "to": [4, 20, 4], "rotation": [0, 0, 0], "origin": [0, 12, 0] }
+      ],
+      "meshes": [],
+      "children": []
+    }
+  ],
+  "animations": {
+    "olhar": {
+      "loop": "loop",
+      "length": 2.0,
+      "bones": {
+        "cabeca": {
+          "rotation": [
+            { "time": 0.0, "interpolation": "linear", "data_points": [{ "x": 0, "y": -15, "z": 0 }] },
+            { "time": 1.0, "interpolation": "linear", "data_points": [{ "x": 0, "y": 15, "z": 0 }] },
+            { "time": 2.0, "interpolation": "linear", "data_points": [{ "x": 0, "y": -15, "z": 0 }] }
+          ]
+        }
+      }
+    }
+  }
+}</pre>
+    </div>
+  </section>
+
+  <!-- ABA 3: IMPLEMENTAÇÃO JAVA -->
+  <section id="implementacao" class="tab-section">
+    <h2>Guia Java: Entidades, Blocos e Itens</h2>
+    <p>
+      Salve seus arquivos exportados em <code>src/main/resources/assets/&lt;seu_mod&gt;/models/catdog/</code> e as texturas em <code>textures/catdog/</code>.
+    </p>
+
+    <h3>1. Implementando em uma Entidade</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span>LoboMecanicoEntity.java</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+      <pre>public class LoboMecanicoEntity extends PathfinderMob implements ICatDogAnimatable {
+    private final CatDogAnimationController animController = new CatDogAnimationController();
+
+    public LoboMecanicoEntity(EntityType&lt;? extends PathfinderMob&gt; type, Level level) {
+        super(type, level);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide) {
+            if (this.walkAnimation.isMoving()) {
+                animController.play("correr");
+            } else {
+                animController.play("idle");
+            }
+        }
+    }
+
+    @Override
+    public ResourceLocation getModelLocation() {
+        return new ResourceLocation("meumod", "models/catdog/lobo_mecanico.catdog");
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation() {
+        return new ResourceLocation("meumod", "textures/catdog/lobo_mecanico.png");
+    }
+
+    @Override
+    public CatDogAnimationController getAnimationController() {
+        return animController;
+    }
+}</pre>
+    </div>
+
+    <h3>2. Renderizando (Entidade, Bloco ou Item)</h3>
+    <p>Em qualquer <code>EntityRenderer</code>, <code>BlockEntityRenderer</code> ou <code>BlockEntityWithoutLevelRenderer</code> (para itens 3D), basta chamar <code>CatDogRenderer.render(...)</code>:</p>
+    <div class="code-wrapper">
+      <div class="code-header"><span>LoboMecanicoRenderer.java</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+      <pre>public class LoboMecanicoRenderer extends EntityRenderer&lt;LoboMecanicoEntity&gt; {
+    public LoboMecanicoRenderer(EntityRendererProvider.Context ctx) {
+        super(ctx);
+    }
+
+    @Override
+    public void render(LoboMecanicoEntity entity, float yaw, float partialTicks,
+                       PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
+        // Alinha a rotação do corpo da entidade
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+
+        float ageInTicks = entity.tickCount + partialTicks;
+        CatDogRenderer.render(entity, ageInTicks, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+
+        poseStack.popPose();
+        super.render(entity, yaw, partialTicks, poseStack, buffer, packedLight);
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(LoboMecanicoEntity entity) {
+        return entity.getTextureLocation();
+    }
+}</pre>
+    </div>
+  </section>
+
+  <!-- ABA 4: CONTROLE DE ANIMAÇÕES -->
+  <section id="animacoes" class="tab-section">
+    <h2>Controle de Animações</h2>
+    <p>
+      O <code>CatDogAnimationController</code> gerencia o tempo em ticks (convertendo automaticamente para segundos do Blockbench) e aplica interpolação linear entre keyframes nos canais <code>rotation</code>, <code>position</code> e <code>scale</code>.
+    </p>
+
+    <table>
+      <tr><th>Modo de Loop (Blockbench)</th><th>Valor no JSON</th><th>Comportamento na Engine</th></tr>
+      <tr><td><strong>Loop</strong></td><td><code>"loop"</code></td><td>Reinicia automaticamente ao atingir <code>length</code>. Ideal para <em>idle</em> e <em>andar</em>.</td></tr>
+      <tr><td><strong>Play Once</strong></td><td><code>"once"</code></td><td>Executa uma vez e para no último frame. Ideal para <em>ataque</em>.</td></tr>
+      <tr><td><strong>Hold on Last Frame</strong></td><td><code>"hold"</code></td><td>Executa uma vez e mantém a pose final travada (ex: <em>abrir baú</em> ou <em>morte</em>).</td></tr>
+    </table>
+
+    <div class="code-wrapper">
+      <div class="code-header"><span>Métodos do CatDogAnimationController</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+      <pre>// Inicia uma animação pelo nome exato criado no Blockbench.
+// Se a animação já estiver tocando, ela continua sem reiniciar o ciclo.
+controller.play("andar");
+
+// Para trocar para uma ação única (ex: ataque):
+controller.play("mordida");</pre>
+    </div>
+  </section>
+
+  <!-- ABA 5: VALIDADOR & INSPETOR INTERATIVO -->
+  <section id="validador" class="tab-section">
+    <h2>🧪 Validador & Inspetor de Arquivos <code>.catdog</code></h2>
+    <p>
+      Cole o conteúdo JSON de um arquivo <code>.catdog</code> abaixo ou carregue diretamente do seu computador para verificar erros de estrutura, ossos órfãos e inspecionar animações.
+    </p>
+
+    <div class="validator-toolbar">
+      <button class="btn btn-primary" onclick="validarCatDog()">▶ Validar & Inspecionar</button>
+      <label class="btn">
+        📂 Carregar arquivo .catdog
+        <input type="file" id="file-upload" accept=".catdog,.json" style="display:none" onchange="carregarArquivo(event)">
+      </label>
+      <button class="btn" onclick="carregarExemplo()">✨ Carregar Exemplo Teste</button>
+      <button class="btn" onclick="limparValidador()">🗑️ Limpar</button>
+    </div>
+
+    <textarea id="catdog-input" placeholder='Cole aqui o conteúdo do seu arquivo .catdog (ex: { "format_version": "1.0.0", "bones": [...] })'></textarea>
+
+    <div id="validation-messages"></div>
+
+    <div id="inspector-output" style="display:none;">
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num" id="stat-bones">0</div><div class="stat-label">Ossos (Bones)</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-cubes">0</div><div class="stat-label">Cubos</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-meshes">0</div><div class="stat-label">Malhas OBJ</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-anims">0</div><div class="stat-label">Animações</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-tex">64x64</div><div class="stat-label">Textura UV</div></div>
+      </div>
+
+      <div class="inspector-grid">
+        <div class="panel">
+          <h4>🦴 Hierarquia de Ossos & Geometria</h4>
+          <div id="bones-tree"></div>
+        </div>
+        <div class="panel">
+          <h4>🎬 Animações & Keyframes</h4>
+          <div id="anims-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function copyCode(btn) {
+    const pre = btn.closest('.code-wrapper').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText);
+    const oldText = btn.innerText;
+    btn.innerText = 'Copiado!';
+    setTimeout(() => btn.innerText = oldText, 1500);
+  }
+
+  function carregarArquivo(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('catdog-input').value = e.target.result;
+      validarCatDog();
+    };
+    reader.readAsText(file);
+  }
+
+  function limparValidador() {
+    document.getElementById('catdog-input').value = '';
+    document.getElementById('validation-messages').innerHTML = '';
+    document.getElementById('inspector-output').style.display = 'none';
+  }
+
+  function carregarExemplo() {
+    const sample = {
+      format_version: "1.0.0",
+      engine: "CatDog",
+      meta: { texture_width: 64, texture_height: 64, display: {} },
+      bones: [
+        {
+          name: "corpo",
+          pivot: [0, 8, 0],
+          rotation: [0, 0, 0],
+          cubes: [
+            { name: "tronco", from: [-4, 6, -6], to: [4, 14, 6] }
+          ],
+          meshes: [
+            { name: "cristal_dorsal_obj", vertices: { v1: [0,14,0], v2: [2,18,2], v3: [-2,18,2] }, faces: { f1: { vertices: ["v1","v2","v3"] } } }
+          ],
+          children: [
+            {
+              name: "cabeca",
+              pivot: [0, 12, -6],
+              rotation: [0, 0, 0],
+              cubes: [
+                { name: "focinho", from: [-3, 10, -12], to: [3, 15, -6] }
+              ],
+              meshes: [],
+              children: []
+            },
+            {
+              name: "cauda",
+              pivot: [0, 11, 6],
+              rotation: [-15, 0, 0],
+              cubes: [
+                { name: "ponta_cauda", from: [-1, 10, 6], to: [1, 12, 14] }
+              ],
+              meshes: [],
+              children: []
+            }
+          ]
+        }
+      ],
+      root_cubes: [
+        { name: "base_pedestal", from: [-8, 0, -8], to: [8, 2, 8] }
+      ],
+      root_meshes: [],
+      animations: {
+        idle_respirar: {
+          loop: "loop",
+          length: 2.0,
+          bones: {
+            corpo: {
+              position: [
+                { time: 0.0, interpolation: "linear", data_points: [{ x: 0, y: 0, z: 0 }] },
+                { time: 1.0, interpolation: "linear", data_points: [{ x: 0, y: 0.5, z: 0 }] },
+                { time: 2.0, interpolation: "linear", data_points: [{ x: 0, y: 0, z: 0 }] }
+              ]
+            },
+            cauda: {
+              rotation: [
+                { time: 0.0, interpolation: "linear", data_points: [{ x: 0, y: -20, z: 0 }] },
+                { time: 1.0, interpolation: "linear", data_points: [{ x: 0, y: 20, z: 0 }] },
+                { time: 2.0, interpolation: "linear", data_points: [{ x: 0, y: -20, z: 0 }] }
+              ]
+            }
+          }
+        },
+        ataque_fantasma: {
+          loop: "once",
+          length: 0.8,
+          bones: {
+            osso_inexistente_teste: {
+              rotation: [{ time: 0.0, data_points: [{ x: 45, y: 0, z: 0 }] }]
+            }
+          }
+        }
+      }
+    };
+    document.getElementById('catdog-input').value = JSON.stringify(sample, null, 2);
+    validarCatDog();
+  }
+
+  function validarCatDog() {
+    const raw = document.getElementById('catdog-input').value.trim();
+    const msgBox = document.getElementById('validation-messages');
+    const inspector = document.getElementById('inspector-output');
+    msgBox.innerHTML = '';
+    inspector.style.display = 'none';
+
+    if (!raw) {
+      msgBox.innerHTML = '<div class="alert alert-warn">⚠️ Cole o conteúdo JSON de um arquivo .catdog antes de validar.</div>';
+      return;
+    }
+
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {
+      msgBox.innerHTML = `<div class="alert alert-error">❌ <strong>Erro de Sintaxe JSON:</strong> ${e.message}</div>`;
+      return;
+    }
+
+    const errors = [];
+    const warnings = [];
+    const boneNames = new Set();
+    const duplicateBones = new Set();
+
+    let totalBones = 0;
+    let totalCubes = (data.root_cubes || []).length;
+    let totalMeshes = (data.root_meshes || []).length;
+
+    if (!data.format_version) warnings.push('Campo <code>format_version</code> ausente na raiz.');
+    if (!Array.isArray(data.bones) && !Array.isArray(data.root_cubes) && !Array.isArray(data.root_meshes)) {
+      errors.push('O arquivo não possui nenhuma geometria (<code>bones</code>, <code>root_cubes</code> ou <code>root_meshes</code>).');
+    }
+
+    function scanBone(bone) {
+      totalBones++;
+      if (!bone.name || bone.name.trim() === '') {
+        errors.push('Existe um osso sem nome (<code>name</code> vazio). Ele não poderá ser animado.');
+      } else {
+        if (boneNames.has(bone.name)) duplicateBones.add(bone.name);
+        boneNames.add(bone.name);
+      }
+      if (!Array.isArray(bone.pivot) || bone.pivot.length !== 3) {
+        warnings.push(`O osso <code>${bone.name || 'sem_nome'}</code> não possui um <code>pivot</code> [x, y, z] válido.`);
+      }
+      totalCubes += (bone.cubes || []).length;
+      totalMeshes += (bone.meshes || []).length;
+      (bone.children || []).forEach(scanBone);
+    }
+
+    (data.bones || []).forEach(scanBone);
+
+    duplicateBones.forEach(name => {
+      warnings.push(`Nome de osso duplicado: <code>${name}</code>. Apenas o primeiro osso será animado pelo controlador.`);
+    });
+
+    // Valida referências nas animações
+    const anims = data.animations || {};
+    const animKeys = Object.keys(anims);
+    animKeys.forEach(animName => {
+      const anim = anims[animName];
+      if (anim.bones) {
+        Object.keys(anim.bones).forEach(targetBone => {
+          if (!boneNames.has(targetBone)) {
+            warnings.push(`A animação <code>${animName}</code> referencia o osso <code>${targetBone}</code>, mas ele não existe na hierarquia.`);
+          }
+        });
+      }
+    });
+
+    // Exibe alertas
+    if (errors.length === 0) {
+      msgBox.innerHTML += `<div class="alert alert-ok">✅ <strong>Estrutura .catdog válida!</strong> Pronto para ser carregado pela CatDog Engine.</div>`;
+    }
+    errors.forEach(err => {
+      msgBox.innerHTML += `<div class="alert alert-error">❌ ${err}</div>`;
+    });
+    warnings.forEach(w => {
+      msgBox.innerHTML += `<div class="alert alert-warn">⚠️ ${w}</div>`;
+    });
+
+    // Atualiza estatísticas
+    document.getElementById('stat-bones').innerText = totalBones;
+    document.getElementById('stat-cubes').innerText = totalCubes;
+    document.getElementById('stat-meshes').innerText = totalMeshes;
+    document.getElementById('stat-anims').innerText = animKeys.length;
+    const tw = data.meta?.texture_width || 64;
+    const th = data.meta?.texture_height || 64;
+    document.getElementById('stat-tex').innerText = `${tw}x${th}`;
+
+    // Renderiza árvore de ossos
+    const treeBox = document.getElementById('bones-tree');
+    treeBox.innerHTML = '';
+
+    function renderBoneNode(bone) {
+      const div = document.createElement('div');
+      div.className = 'tree-item tree-bone';
+      const piv = bone.pivot ? `[${bone.pivot.join(', ')}]` : '[0,0,0]';
+      div.innerHTML = `<strong>🦴 ${bone.name || '(sem nome)'}</strong> <span class="tag">pivô: ${piv}</span>`;
+
+      (bone.cubes || []).forEach(c => {
+        const cDiv = document.createElement('div');
+        cDiv.className = 'tree-item tree-cube';
+        cDiv.innerHTML = `🟦 Cubo: <strong>${c.name || 'cubo'}</strong> <span class="tag">${c.from} → ${c.to}</span>`;
+        div.appendChild(cDiv);
+      });
+
+      (bone.meshes || []).forEach(m => {
+        const vCount = m.vertices ? Object.keys(m.vertices).length : 0;
+        const mDiv = document.createElement('div');
+        mDiv.className = 'tree-item tree-mesh';
+        mDiv.innerHTML = `🟩 Malha OBJ: <strong>${m.name || 'mesh'}</strong> <span class="tag">${vCount} vértices</span>`;
+        div.appendChild(mDiv);
+      });
+
+      (bone.children || []).forEach(child => {
+        div.appendChild(renderBoneNode(child));
+      });
+      return div;
+    }
+
+    (data.bones || []).forEach(b => treeBox.appendChild(renderBoneNode(b)));
+    (data.root_cubes || []).forEach(c => {
+      const cDiv = document.createElement('div');
+      cDiv.className = 'tree-item tree-cube';
+      cDiv.innerHTML = `🟦 Cubo Raiz: <strong>${c.name || 'cubo'}</strong> <span class="tag">${c.from} → ${c.to}</span>`;
+      treeBox.appendChild(cDiv);
+    });
+    (data.root_meshes || []).forEach(m => {
+      const vCount = m.vertices ? Object.keys(m.vertices).length : 0;
+      const mDiv = document.createElement('div');
+      mDiv.className = 'tree-item tree-mesh';
+      mDiv.innerHTML = `🟩 Malha Raiz OBJ: <strong>${m.name || 'mesh'}</strong> <span class="tag">${vCount} vértices</span>`;
+      treeBox.appendChild(mDiv);
+    });
+    if (treeBox.innerHTML === '') {
+      treeBox.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Nenhum osso ou geometria encontrado.</p>';
+    }
+
+    // Renderiza lista de animações
+    const animsBox = document.getElementById('anims-list');
+    animsBox.innerHTML = '';
+    if (animKeys.length === 0) {
+      animsBox.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Nenhuma animação registrada neste arquivo.</p>';
+    } else {
+      animKeys.forEach(name => {
+        const a = anims[name];
+        const card = document.createElement('div');
+        card.className = 'anim-card';
+        const boneList = a.bones ? Object.keys(a.bones) : [];
+        let kfTotal = 0;
+        boneList.forEach(bn => {
+          const ch = a.bones[bn];
+          ['rotation', 'position', 'scale'].forEach(c => { if (ch[c]) kfTotal += ch[c].length; });
+        });
+        card.innerHTML = `
+          <div class="anim-header">
+            <span>🎬 ${name}</span>
+            <span><span class="tag">${a.loop || 'once'}</span> <span class="tag">${a.length || 0}s</span></span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">
+            Ossos animados (${boneList.length}): <code>${boneList.join(', ') || 'nenhum'}</code> • Total de keyframes: <strong>${kfTotal}</strong>
+          </div>
+        `;
+        animsBox.appendChild(card);
+      });
+    }
+
+    inspector.style.display = 'block';
+  }
+</script>
+</body>
+</html>
